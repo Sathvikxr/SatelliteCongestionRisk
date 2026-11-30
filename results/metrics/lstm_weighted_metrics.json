@@ -1,0 +1,23 @@
+{
+  "accuracy": 0.9027253668763102,
+  "precision_high_risk": 0.17692307692307693,
+  "recall_high_risk": 0.71875,
+  "f1_high_risk": 0.2839506172839506,
+  "pr_auc_average_precision": 0.31115073406874383,
+  "roc_auc": 0.9023656290392073,
+  "true_positives": 46,
+  "false_positives": 214,
+  "true_negatives": 2107,
+  "false_negatives": 18,
+  "validation_events": 2385,
+  "validation_positive_events": 64,
+  "classification_threshold": 0.5,
+  "best_epoch": 10,
+  "epochs_trained": 22,
+  "best_validation_pr_auc": 0.31115073406874383,
+  "best_validation_loss": 1.1228122031460643,
+  "weighted": true,
+  "pos_weight": 36.11673151750973,
+  "pytorch_version": "2.14.1+cpu",
+  "device": "cpu"
+}

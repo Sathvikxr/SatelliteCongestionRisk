@@ -1,0 +1,9 @@
+﻿.venv/
+venv/
+__pycache__/
+*.pyc
+data/
+*.pkl
+*.h5
+*.pt
+*.pth

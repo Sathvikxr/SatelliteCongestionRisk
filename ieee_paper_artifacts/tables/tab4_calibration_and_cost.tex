@@ -1,0 +1,15 @@
+\begin{table}[t]
+\centering
+\caption{Calibration & Asymmetric Operational Cost Optimization ($C_{\text{FN}}/C_{\text{FP}}=100$)}
+\label{tab:calibration_cost}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model} & \textbf{Brier} $\downarrow$ & \textbf{ECE} $\downarrow$ & \textbf{Opt. $\tau^*$} & \textbf{Cost($0.5$)} & \textbf{Cost($\tau^*$)} & \textbf{Savings} \\
+\midrule
+XGBoost (Ratio Baseline) & 0.0148 & 0.0098 & 0.01 & 0.3847 & 0.1163 & 69.8% \\
+Random Forest & 0.0149 & 0.0056 & 0.02 & 0.6756 & 0.1208 & 82.1% \\
+Baseline Weighted LSTM & 0.0641 & 0.1016 & 0.01 & 0.3369 & 0.2214 & 34.3% \\
+Baseline Unweighted LSTM & 0.0217 & 0.0080 & 0.01 & 0.8922 & 0.2430 & 72.8% \\
+\bottomrule
+\end{tabular}
+\end{table}

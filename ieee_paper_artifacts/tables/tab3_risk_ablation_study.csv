@@ -1,0 +1,5 @@
+Model,Configuration,PR-AUC (AP),ROC-AUC,F1 (tau=0.5),Recall,Precision
+XGBoost,Full Features (Physics + Historical Risk),0.7089,0.9638,0.6349,0.6250,0.6452
+XGBoost,Physics-Only (Risk Features Ablated),0.4034,0.9408,0.3540,0.3125,0.4082
+Random Forest,Full Features (Physics + Historical Risk),0.6696,0.9597,0.4773,0.3281,0.8750
+Random Forest,Physics-Only (Risk Features Ablated),0.3404,0.9347,0.3617,0.2656,0.5667

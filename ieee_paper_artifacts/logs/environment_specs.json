@@ -1,0 +1,20 @@
+{
+  "timestamp": "2026-11-17 06:20:46 UTC",
+  "os": "Windows 10 (10.0.26300)",
+  "processor": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+  "python_version": "3.11.9",
+  "packages": {
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scikit-learn": "1.9.1",
+    "xgboost": "3.2.0",
+    "torch": "2.15.0+cpu",
+    "matplotlib": "3.11.2"
+  },
+  "seed_configuration": {
+    "random_state": 42,
+    "torch_seed": 42,
+    "numpy_seed": 42,
+    "deterministic_algorithms": true
+  }
+}

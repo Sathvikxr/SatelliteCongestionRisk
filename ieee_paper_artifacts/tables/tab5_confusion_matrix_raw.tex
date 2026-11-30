@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\caption{Raw Confusion Matrix Outcomes and Diagnostic Rates ($\tau=0.50$, Validation $N=2,385$)}
+\label{tab:confusion_matrices}
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Model Architecture} & \textbf{TP} & \textbf{FP} & \textbf{TN} & \textbf{FN} & \textbf{Specificity} & \textbf{NPV} \\
+\midrule
+XGBoost (Ratio Baseline) & 40 & 22 & 2299 & 24 & 0.9905 & 0.9897 \\
+Random Forest & 21 & 3 & 2318 & 43 & 0.9987 & 0.9818 \\
+Baseline Weighted LSTM & 46 & 214 & 2107 & 18 & 0.9078 & 0.9915 \\
+Baseline Unweighted LSTM & 7 & 3 & 2318 & 57 & 0.9987 & 0.9760 \\
+Regularized LSTM (64) & 8 & 9 & 2312 & 56 & 0.9961 & 0.9764 \\
+Reduced LSTM (32) & 2 & 5 & 2316 & 62 & 0.9978 & 0.9739 \\
+Latest-CDM MLP & 6 & 2 & 2319 & 58 & 0.9991 & 0.9756 \\
+First + Latest MLP & 6 & 1 & 2320 & 58 & 0.9996 & 0.9756 \\
+\bottomrule
+\end{tabular}
+\end{table}

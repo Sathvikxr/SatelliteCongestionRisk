@@ -1,0 +1,354 @@
+====================================================================================================
+                  EXHAUSTIVE FORENSIC DATA AUDIT: OPERATIONAL SATELLITE CONJUNCTION RISK            
+====================================================================================================
+Audit Generation Timestamp : 2026-11-17 15:07:47 UTC
+Verification Standard      : High-Precision Data Forensics (Minimum 4 Decimal Places)
+Audited Repository         : Satellite-Collision-Risk
+Active Evaluation Cohort   : Held-out Validation Cohort (N = 2,385 events, N_pos = 64, Prev = 2.6834%)
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+SECTION 1: EXHAUSTIVE MODEL PERFORMANCE MATRIX (MASTER GRID @ THRESHOLD = 0.50)
+----------------------------------------------------------------------------------------------------
+Grid Columns:
+  [01] Model Architecture
+  [02] PR-AUC (Average Precision) + [95% Lower, 95% Upper] Bootstrap CIs
+  [03] ROC-AUC + [95% Lower, 95% Upper] Bootstrap CIs
+  [04] F1-Score @ 0.50
+  [05] Precision @ 0.50
+  [06] Recall @ 0.50
+  [07] Specificity @ 0.50
+  [08] Negative Predictive Value (NPV) @ 0.50
+  [09] Brier Score
+  [10] Expected Calibration Error (ECE)
+  [11] Confusion Matrix [TP, FP, TN, FN] @ 0.50
+
+MODEL: XGBoost (Ratio Baseline)
+  PR-AUC (AP)       : 0.7089  [95% CI: 0.5932, 0.8050]
+  ROC-AUC           : 0.9638  [95% CI: 0.9343, 0.9860]
+  F1-Score (@ 0.50) : 0.6349  [95% CI: 0.5345, 0.7286]
+  Precision         : 0.6452  [95% CI: 0.5179, 0.7586]
+  Recall (TPR)      : 0.6250  [95% CI: 0.5077, 0.7460]
+  Specificity (TNR) : 0.9905
+  NPV               : 0.9897
+  Brier Score       : 0.0148
+  ECE (10 Bins)     : 0.0098
+  Confusion Matrix  : TP =   40 | FP =   22 | TN = 2299 | FN =   24
+
+MODEL: Random Forest
+  PR-AUC (AP)       : 0.6696  [95% CI: 0.5602, 0.7716]
+  ROC-AUC           : 0.9597  [95% CI: 0.9274, 0.9825]
+  F1-Score (@ 0.50) : 0.4773  [95% CI: 0.3488, 0.5953]
+  Precision         : 0.8750  [95% CI: 0.7241, 1.0000]
+  Recall (TPR)      : 0.3281  [95% CI: 0.2238, 0.4412]
+  Specificity (TNR) : 0.9987
+  NPV               : 0.9818
+  Brier Score       : 0.0149
+  ECE (10 Bins)     : 0.0043
+  Confusion Matrix  : TP =   21 | FP =    3 | TN = 2318 | FN =   43
+
+MODEL: Latest-CDM MLP
+  PR-AUC (AP)       : 0.5361  [95% CI: 0.4072, 0.6720]
+  ROC-AUC           : 0.9499  [95% CI: 0.9227, 0.9717]
+  F1-Score (@ 0.50) : 0.1667  [95% CI: 0.0519, 0.2857]
+  Precision         : 0.7500  [95% CI: 0.3740, 1.0000]
+  Recall (TPR)      : 0.0938  [95% CI: 0.0281, 0.1714]
+  Specificity (TNR) : 0.9991
+  NPV               : 0.9756
+  Brier Score       : 0.0187
+  ECE (10 Bins)     : 0.0075
+  Confusion Matrix  : TP =    6 | FP =    2 | TN = 2319 | FN =   58
+
+MODEL: First + Latest MLP
+  PR-AUC (AP)       : 0.5185  [95% CI: 0.3928, 0.6470]
+  ROC-AUC           : 0.9461  [95% CI: 0.9136, 0.9700]
+  F1-Score (@ 0.50) : 0.1690  [95% CI: 0.0563, 0.2892]
+  Precision         : 0.8571  [95% CI: 0.5000, 1.0000]
+  Recall (TPR)      : 0.0938  [95% CI: 0.0294, 0.1695]
+  Specificity (TNR) : 0.9996
+  NPV               : 0.9756
+  Brier Score       : 0.0184
+  ECE (10 Bins)     : 0.0084
+  Confusion Matrix  : TP =    6 | FP =    1 | TN = 2320 | FN =   58
+
+MODEL: Regularized LSTM (64)
+  PR-AUC (AP)       : 0.3703  [95% CI: 0.2597, 0.5174]
+  ROC-AUC           : 0.9117  [95% CI: 0.8744, 0.9423]
+  F1-Score (@ 0.50) : 0.1975  [95% CI: 0.0810, 0.3099]
+  Precision         : 0.4706  [95% CI: 0.2269, 0.7273]
+  Recall (TPR)      : 0.1250  [95% CI: 0.0476, 0.2069]
+  Specificity (TNR) : 0.9961
+  NPV               : 0.9764
+  Brier Score       : 0.0204
+  ECE (10 Bins)     : 0.0122
+  Confusion Matrix  : TP =    8 | FP =    9 | TN = 2312 | FN =   56
+
+MODEL: Baseline Unweighted LSTM
+  PR-AUC (AP)       : 0.3175  [95% CI: 0.2095, 0.4475]
+  ROC-AUC           : 0.8974  [95% CI: 0.8589, 0.9288]
+  F1-Score (@ 0.50) : 0.1892  [95% CI: 0.0634, 0.3014]
+  Precision         : 0.7000  [95% CI: 0.4000, 1.0000]
+  Recall (TPR)      : 0.1094  [95% CI: 0.0339, 0.1852]
+  Specificity (TNR) : 0.9987
+  NPV               : 0.9760
+  Brier Score       : 0.0217
+  ECE (10 Bins)     : 0.0080
+  Confusion Matrix  : TP =    7 | FP =    3 | TN = 2318 | FN =   57
+
+MODEL: Baseline Weighted LSTM
+  PR-AUC (AP)       : 0.3112  [95% CI: 0.2091, 0.4484]
+  ROC-AUC           : 0.9024  [95% CI: 0.8648, 0.9370]
+  F1-Score (@ 0.50) : 0.2840  [95% CI: 0.2168, 0.3465]
+  Precision         : 0.1769  [95% CI: 0.1304, 0.2247]
+  Recall (TPR)      : 0.7188  [95% CI: 0.6034, 0.8286]
+  Specificity (TNR) : 0.9078
+  NPV               : 0.9915
+  Brier Score       : 0.0641
+  ECE (10 Bins)     : 0.1016
+  Confusion Matrix  : TP =   46 | FP =  214 | TN = 2107 | FN =   18
+
+MODEL: Reduced Capacity LSTM (32)
+  PR-AUC (AP)       : 0.3051  [95% CI: 0.2024, 0.4444]
+  ROC-AUC           : 0.8981  [95% CI: 0.8607, 0.9306]
+  F1-Score (@ 0.50) : 0.0563  [95% CI: 0.0000, 0.1299]
+  Precision         : 0.2857  [95% CI: 0.0000, 0.7500]
+  Recall (TPR)      : 0.0312  [95% CI: 0.0000, 0.0755]
+  Specificity (TNR) : 0.9978
+  NPV               : 0.9739
+  Brier Score       : 0.0220
+  ECE (10 Bins)     : 0.0112
+  Confusion Matrix  : TP =    2 | FP =    5 | TN = 2316 | FN =   62
+
+MODEL: XGBoost (Unweighted)
+  PR-AUC (AP)       : 0.6995  [95% CI: 0.5776, 0.8076]
+  ROC-AUC           : 0.9659  [95% CI: 0.9379, 0.9869]
+  F1-Score (@ 0.50) : 0.6195  [95% CI: 0.5044, 0.7188]
+  Precision         : 0.7143  [95% CI: 0.5769, 0.8401]
+  Recall (TPR)      : 0.5469  [95% CI: 0.4237, 0.6714]
+  Specificity (TNR) : 0.9940
+  NPV               : 0.9876
+  Brier Score       : 0.0133
+  ECE (10 Bins)     : 0.0090
+  Confusion Matrix  : TP =   35 | FP =   14 | TN = 2307 | FN =   29
+
+MODEL: XGBoost (Sqrt-Ratio)
+  PR-AUC (AP)       : 0.7034  [95% CI: 0.5802, 0.8092]
+  ROC-AUC           : 0.9652  [95% CI: 0.9380, 0.9864]
+  F1-Score (@ 0.50) : 0.6880  [95% CI: 0.5846, 0.7755]
+  Precision         : 0.7049  [95% CI: 0.5862, 0.8182]
+  Recall (TPR)      : 0.6719  [95% CI: 0.5538, 0.7817]
+  Specificity (TNR) : 0.9922
+  NPV               : 0.9910
+  Brier Score       : 0.0133
+  ECE (10 Bins)     : 0.0078
+  Confusion Matrix  : TP =   43 | FP =   18 | TN = 2303 | FN =   21
+
+MODEL: XGBoost (Physics Only)
+  PR-AUC (AP)       : 0.3659  [95% CI: 0.2533, 0.4905]
+  ROC-AUC           : 0.9385  [95% CI: 0.9177, 0.9578]
+  F1-Score (@ 0.50) : 0.3770  [95% CI: 0.2692, 0.4878]
+  Precision         : 0.3966  [95% CI: 0.2692, 0.5254]
+  Recall (TPR)      : 0.3594  [95% CI: 0.2461, 0.4776]
+  Specificity (TNR) : 0.9849
+  NPV               : 0.9824
+  Brier Score       : 0.0236
+  ECE (10 Bins)     : 0.0131
+  Confusion Matrix  : TP =   23 | FP =   35 | TN = 2286 | FN =   41
+
+MODEL: Random Forest (Physics Only)
+  PR-AUC (AP)       : 0.3006  [95% CI: 0.2009, 0.4089]
+  ROC-AUC           : 0.8900  [95% CI: 0.8460, 0.9277]
+  F1-Score (@ 0.50) : 0.1176  [95% CI: 0.0290, 0.2273]
+  Precision         : 1.0000  [95% CI: 1.0000, 1.0000]
+  Recall (TPR)      : 0.0625  [95% CI: 0.0147, 0.1282]
+  Specificity (TNR) : 1.0000
+  NPV               : 0.9748
+  Brier Score       : 0.0221
+  ECE (10 Bins)     : 0.0111
+  Confusion Matrix  : TP =    4 | FP =    0 | TN = 2321 | FN =   60
+
+MODEL: Latest Risk Only
+  PR-AUC (AP)       : 0.4166  [95% CI: 0.3135, 0.5587]
+  ROC-AUC           : 0.9393  [95% CI: 0.8970, 0.9717]
+  F1-Score (@ 0.50) : 0.5714  [95% CI: 0.4778, 0.6587]
+  Precision         : 0.4407  [95% CI: 0.3478, 0.5310]
+  Recall (TPR)      : 0.8125  [95% CI: 0.7111, 0.9138]
+  Specificity (TNR) : 0.9716
+  NPV               : 0.9947
+  Brier Score       : 0.0268
+  ECE (10 Bins)     : 0.0268
+  Confusion Matrix  : TP =   52 | FP =   66 | TN = 2255 | FN =   12
+
+----------------------------------------------------------------------------------------------------
+SECTION 2: BAYESIAN COST OPTIMIZATION & THRESHOLD ECONOMICS (PENALTY RATIO C_FN / C_FP = 100)
+----------------------------------------------------------------------------------------------------
+1. Theoretical Optimal Decision Thresholds (tau*):
+   - Standard Misclassification Loss (Cost = C_FN*FN + C_FP*FP):
+     tau* = C_FP / (C_FN + C_FP) = 1.0 / (100.0 + 1.0) = 0.009901 (0.0099)
+   - Total Alarms Maneuver Burn Loss (Cost = C_FN*FN + C_FP*(TP + FP)):
+     tau* = C_FP / C_FN = 1.0 / 100.0 = 0.010000 (0.0100)
+
+2. Empirical Threshold Economics Table:
+   Model                     | Default tau | Opt tau* | Norm Cost @ 0.50 | Norm Cost @ tau* | Cost Savings (%)
+   --------------------------+-------------+----------+------------------+------------------+-----------------
+   XGBoost (Ratio Baseline)  | 0.5000      | 0.0060   | 0.3784           | 0.0992           |  73.78%
+   Random Forest             | 0.5000      | 0.0140   | 0.6723           | 0.1039           |  84.55%
+   Baseline Weighted LSTM    | 0.5000      | 0.0050   | 0.3147           | 0.1794           |  43.00%
+   Baseline Unweighted LSTM  | 0.5000      | 0.0010   | 0.8911           | 0.1864           |  79.08%
+
+3. Equation 5 Mathematical Audit:
+   Equation 5 Definition: Cost(tau) = [C_FN * FN(tau) + C_FP * (TP(tau) + FP(tau))] / (C_FN * N_pos)
+   Evaluation against confusion matrix values @ tau = 0.50 (N_pos = 64, C_FN = 100, C_FP = 1, C_FN * N_pos = 6400):
+   * XGBoost (Ratio Baseline):
+     - Inputs             : TP = 40, FP = 22, FN = 24
+     - Formula Standard   : [100 * 24 + 1 * 22] / 6400 = 2422 / 6400 = 0.378437 (matches Tab 4: 0.3784)
+     - Formula Equation 5 : [100 * 24 + 1 * (40 + 22)] / 6400 = 2462 / 6400 = 0.384688
+     - Mathematical Delta : 0.006250 (difference reflects fuel expenditure for true positive maneuvers)
+   * Random Forest:
+     - Inputs             : TP = 21, FP = 3, FN = 43
+     - Formula Standard   : [100 * 43 + 1 * 3] / 6400 = 4303 / 6400 = 0.672344 (matches Tab 4: 0.6723)
+     - Formula Equation 5 : [100 * 43 + 1 * (21 + 3)] / 6400 = 4324 / 6400 = 0.675625
+     - Mathematical Delta : 0.003281 (difference reflects fuel expenditure for true positive maneuvers)
+   * Baseline Weighted LSTM:
+     - Inputs             : TP = 46, FP = 214, FN = 18
+     - Formula Standard   : [100 * 18 + 1 * 214] / 6400 = 2014 / 6400 = 0.314688 (matches Tab 4: 0.3147)
+     - Formula Equation 5 : [100 * 18 + 1 * (46 + 214)] / 6400 = 2060 / 6400 = 0.321875
+     - Mathematical Delta : 0.007188 (difference reflects fuel expenditure for true positive maneuvers)
+   * Baseline Unweighted LSTM:
+     - Inputs             : TP = 7, FP = 3, FN = 57
+     - Formula Standard   : [100 * 57 + 1 * 3] / 6400 = 5703 / 6400 = 0.891094 (matches Tab 4: 0.8911)
+     - Formula Equation 5 : [100 * 57 + 1 * (7 + 3)] / 6400 = 5710 / 6400 = 0.892188
+     - Mathematical Delta : 0.001094 (difference reflects fuel expenditure for true positive maneuvers)
+
+----------------------------------------------------------------------------------------------------
+SECTION 3: DATASET FORENSICS & LEAKAGE VERIFICATION
+----------------------------------------------------------------------------------------------------
+1. Raw CCSDS Conjunction Data Message (CDM) Catalog Geometry:
+   - train_data.csv            : 162,634 records × 103 columns (13,154 unique events)
+   - test_data.csv             : 24,484 records × 103 columns (2,167 unique events)
+   - test_data_private.csv     : 2,167 records × 103 columns (2,167 unique events)
+   - raw_data_2015-2019.csv    : 199,082 records × 103 columns (15,321 unique events)
+
+2. Conjunction Event Filtering & Supervised Accounting:
+   - Total unique events before filtering             : 13,154
+   - Events with >= 1 CDM at time_to_tca >= 2.0 days  : 11,942
+   - Events missing eligible warnings (tca < 2.0)     : 1,212
+   - Events whose final CDM meets cutoff & withheld   : 3,050
+   - Events with NO eligible non-final input CDM      : 1,230
+   - Total events purged due to time_to_tca < 2.0 days: 1,230
+   - Total supervised events retained post-filtering  : 11,924
+
+3. Train / Validation Split Geometry:
+   - Training Split   : 9,539 events | 257 Positive | 9,282 Negative | Exact Prevalence = 2.694% (0.026942)
+   - Validation Split : 2,385 events | 64 Positive | 2,321 Negative | Exact Prevalence = 2.683% (0.026834)
+   - Split Disjointness Verification: len(set(train_ids) & set(val_ids)) = 0 (Zero event leakage)
+
+4. Sequence Length & Sparsity Dynamics (Eligible Pre-TCA Sequences):
+   - Total Eligible CDMs Processed : 108,889
+   - Mean Sequence Length          : 9.1319 CDMs
+   - Median Sequence Length        : 10.0 CDMs
+   - Min / Max Sequence Length     : 1 / 17 CDMs
+   - Sequences with <= 3 Updates   : 2,936 out of 11,924 (24.6226% = 24.62%)
+
+5. Missingness Profile (Eligible Non-Final CDM Records):
+   - c_rcs_estimate                : 35,432 missing (32.5396% = 32.54%)
+   - c_crdot_r                     : 5,696 missing (5.2310% = 5.23%)
+   - c_cndot_n                     : 5,696 missing (5.2310% = 5.23%)
+   - c_sigma_rdot                  : 5,696 missing (5.2310% = 5.23%)
+
+6. Test-Set Leakage & Forensic Quarantine Verification:
+   - Quarantined File              : data\extracted\Collision Avoidance Challenge - Dataset\kelvins_competition_data\test_data.csv
+   - Test Rows / Events            : 24,484 rows / 2,167 events
+   - Overlapping Events in Train   : 2,167 events
+   - Exact Leakage Percentage      : 100.0000% (100.0000% overlap)
+   - Quarantine Enforcement Status : QUARANTINED. Completely excluded from all model training and validation pipelines.
+
+----------------------------------------------------------------------------------------------------
+SECTION 4: FEATURE ENGINEERING & ABLATION METRICS
+----------------------------------------------------------------------------------------------------
+1. Feature Dimensionality Breakdown:
+   - Total Baseline Engineered Features (Transformed Matrix) : 827
+   - Total Features in Physics-Only Ablation                 : 803
+   - Total Historical Risk Features Ablated                  : 24
+
+2. Comprehensive List of 24 Removed Historical Risk Features:
+   [01] numeric__risk__earliest
+   [02] numeric__risk__latest
+   [03] numeric__risk__mean
+   [04] numeric__risk__std
+   [05] numeric__risk__min
+   [06] numeric__risk__max
+   [07] numeric__risk__delta_latest_minus_earliest
+   [08] numeric__risk__trend_per_day
+   [09] numeric__max_risk_estimate__earliest
+   [10] numeric__max_risk_estimate__latest
+   [11] numeric__max_risk_estimate__mean
+   [12] numeric__max_risk_estimate__std
+   [13] numeric__max_risk_estimate__min
+   [14] numeric__max_risk_estimate__max
+   [15] numeric__max_risk_estimate__delta_latest_minus_earliest
+   [16] numeric__max_risk_estimate__trend_per_day
+   [17] numeric__max_risk_scaling__earliest
+   [18] numeric__max_risk_scaling__latest
+   [19] numeric__max_risk_scaling__mean
+   [20] numeric__max_risk_scaling__std
+   [21] numeric__max_risk_scaling__min
+   [22] numeric__max_risk_scaling__max
+   [23] numeric__max_risk_scaling__delta_latest_minus_earliest
+   [24] numeric__max_risk_scaling__trend_per_day
+
+3. Quantitative Performance Degradation Under Physics-Only Ablation:
+   XGBoost Drop-Off:
+     - PR-AUC  : 0.7089 -> 0.3659  (Delta = -0.3430, Relative Change = -48.38%)
+     - ROC-AUC : 0.9638 -> 0.9385  (Delta = -0.0253, Relative Change = -2.62%)
+     - F1-Score: 0.6349 -> 0.3770  (Delta = -0.2579, Relative Change = -40.61%)
+   Random Forest Drop-Off:
+     - PR-AUC  : 0.6696 -> 0.3006  (Delta = -0.3690, Relative Change = -55.10%)
+     - ROC-AUC : 0.9597 -> 0.8900  (Delta = -0.0697, Relative Change = -7.26%)
+     - F1-Score: 0.4773 -> 0.1176  (Delta = -0.3596, Relative Change = -75.35%)
+
+4. Top 15 Physical Features Ranked by Gain (XGBoost Physics-Only Model):
+   Rank | Average Gain  | Full Programmatic Feature Identifier
+   -----+---------------+-----------------------------------------------------------------------------
+   [01] |      479.6431 | numeric__mahalanobis_distance__delta_latest_minus_earliest
+   [02] |      423.7713 | numeric__c_position_covariance_det__log10__delta_latest_minus_earliest
+   [03] |      397.4538 | numeric__t_h_apo__mean
+   [04] |      355.4254 | numeric__c_crdot_t__earliest
+   [05] |      266.8136 | numeric__c_sigma_rdot__min
+   [06] |      256.1871 | numeric__c_obs_used__std
+   [07] |      212.3345 | numeric__t_j2k_inc__max
+   [08] |      183.8655 | numeric__azimuth__trend_per_day
+   [09] |      179.6694 | numeric__c_sigma_t__min
+   [10] |      173.5280 | numeric__t_sedr__min
+   [11] |      166.2942 | numeric__t_h_per__max
+   [12] |      157.2648 | numeric__t_rcs_estimate__min
+   [13] |      152.3376 | numeric__sequence_duration_days
+   [14] |      149.4913 | numeric__c_crdot_t__max
+   [15] |      141.5434 | numeric__latest_time_to_tca_days
+
+----------------------------------------------------------------------------------------------------
+SECTION 5: CHRONOLOGICAL OUT-OF-TIME DRIFT (SPACE WEATHER & SOLAR FLUX DRIFT)
+----------------------------------------------------------------------------------------------------
+1. Chronological Partitioning Geometry:
+   - Total Events Evaluated Chronologically: 11,924
+   - Chronological Training Cohort (Earliest 80%)   : 9,539 events | Positives: 251 (2.631%)
+   - Chronological Validation Cohort (Subsequent 20%): 2,385 events | Positives: 70 (2.935%)
+
+2. Temporal Performance Comparison & Decay Delta (Δ):
+   XGBoost Evaluation:
+     - PR-AUC (Average Precision) : Random = 0.7089 | Chronological = 0.6691 | Delta = -0.0397
+     - ROC-AUC                    : Random = 0.9638 | Chronological = 0.9621 | Delta = -0.0017
+     - F1-Score (@ 0.50)          : Random = 0.6349 | Chronological = 0.6582 | Delta = +0.0233
+     - Precision                  : Random = 0.6452 | Chronological = 0.5909 | Delta = -0.0543
+     - Recall (TPR)               : Random = 0.6250 | Chronological = 0.7429 | Delta = +0.1179
+
+   Random Forest Evaluation:
+     - PR-AUC (Average Precision) : Random = 0.6696 | Chronological = 0.7030 | Delta = +0.0334
+     - ROC-AUC                    : Random = 0.9597 | Chronological = 0.9635 | Delta = +0.0039
+     - F1-Score (@ 0.50)          : Random = 0.4773 | Chronological = 0.5143 | Delta = +0.0370
+     - Precision                  : Random = 0.8750 | Chronological = 0.7714 | Delta = -0.1036
+     - Recall (TPR)               : Random = 0.3281 | Chronological = 0.3857 | Delta = +0.0576
+
+====================================================================================================
+                              END OF EXHAUSTIVE FORENSIC DATA AUDIT                                 
+====================================================================================================

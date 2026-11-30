@@ -1,0 +1,5 @@
+dataset,role,rows,columns,duplicate_rows,event_id_available,event_count,cdms_per_event_min,cdms_per_event_max,cdms_per_event_mean,cdms_per_event_median
+Collision Avoidance Challenge - Dataset/kelvins_competition_data/test_data.csv,Test split (filename-based identification),24484,103,0,True,2167,1,17,11.298569450853714,14.0
+Collision Avoidance Challenge - Dataset/kelvins_competition_data/test_data_private.csv,Private test split (filename-based identification),2167,103,0,True,2167,1,1,1.0,1.0
+Collision Avoidance Challenge - Dataset/kelvins_competition_data/train_data.csv,Training split (filename-based identification),162634,103,0,True,13154,1,23,12.363843697734529,13.0
+Collision Avoidance Challenge - Dataset/raw_data/raw_data_2015-2019.csv,Raw-data file (filename-based identification),199082,103,0,True,15321,1,23,12.994060439919066,14.0

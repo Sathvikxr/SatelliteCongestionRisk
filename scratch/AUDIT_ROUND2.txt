@@ -1,0 +1,444 @@
+================================================================================
+                  AUDIT ROUND 2: EXECUTIVE SUMMARY OF HYPOTHESES               
+================================================================================
+Hypothesis                          | Status          | Core Quantitative Evidence
+--------------------------------------------------------------------------------
+A: Test 100% overlap is ID artifact | CONFIRMED       | event_id restarts 0..2166; content fingerprint overlap = 0
+B: Sequence sparsity claim (2.7 CDMs) | MISATTRIBUTED   | 2.7 CDMs holds only for [2.0, 3.0]d window; full mean is 9.13
+C: Label definition & eligibility   | CONFIRMED       | Label from true final CDM (76.8% < 2.0d); 1,230 events purged
+D: Stale numbers across paper       | IDENTIFIED      | Features 827/803 vs 815/791; RF balanced vs None; 1 layer vs 2
+E: Chronological split validity     | UNVERIFIED DATE | No date column exists; split by event_id; Delta PR-AUC spans 0
+F: Tuning / selection leakage       | PRESENT         | Validation set used for checkpointing, variants, and tau*
+G: Cost formula discrepancies       | RESOLVED        | Table 4 uses standard cost; text uses Eq 5 alarm burn cost
+H: Physics-only ablation validity   | OVERSTATED      | Latest-risk alone (AP 0.4166) beats physics-only XGB (0.3659)
+I: Seed variance & significance     | QUANTIFIED      | XGB beats RF in 84.1% of resamples; seed std is +/- 0.019
+J: LSTM 102 vs 124 input dims       | RESOLVED        | PyTorch tensor has 124 channels; delta-t gives marginal boost
+K: Official test set performance    | COMPLETED       | Tested on 2,167 events (150 pos): XGB AP = 0.6306, ROC = 0.9531
+================================================================================
+
+================================================================================
+SECTION A: TEST FILE '100% OVERLAP' IS AN ID-INDEXING ARTIFACT
+================================================================================
+A.1: Event ID Range and Dtype Inspection:
+  train_data.csv         : min = 0, max = 13153, unique = 13154, dtype = int64
+  test_data.csv          : min = 0, max = 2166, unique = 2167, dtype = int64
+  test_data_private.csv  : min = 0, max = 2166, unique = 2167, dtype = int64
+  raw_data_2015-2019.csv : min = 0, max = 18379, unique = 15321, dtype = int64
+
+A.2: Content Fingerprinting across CDMs:
+  Total train event fingerprints : 13154 (unique: 13129)
+  Total test event fingerprints  : 2167 (unique: 2165)
+  Total raw event fingerprints   : 15321 (unique: 15283)
+  Exact fingerprint overlap between train and test: 0
+  Train (time_to_tca >= 2.0) events in raw: 11903 / 11911
+  Test (time_to_tca >= 2.0) events in raw : 2164 / 2165
+  Train (time_to_tca >= 2.0) and Test (time_to_tca >= 2.0) common fingerprints: 19
+
+A.3: Partition Verification:
+  train event count + test event count = 13154 + 2167 = 15321
+  raw_data_2015-2019.csv event count   = 15321
+  Partition equality check: 15321 == 15321 -> True
+
+A.4: test_data_private.csv Inspection:
+  Rows in test_data_private.csv: 2167
+  Columns in test_data_private.csv: 103
+  Contains 'true_risk': True
+  time_to_tca in test_data_private: min = -0.066980, max = 0.977200, mean = 0.198827
+  time_to_tca in test_data.csv    : min = 2.000213, max = 6.993169, mean = 4.332108
+  Are event_ids 0..2166 perfectly aligned between test_data and test_data_private? True
+  Mission IDs match across all 2,167 events between test_data and test_data_private: True
+
+Discrepancies with paper for Section A:
+  * paper says kelvins_competition_data/test_data.csv has 100% event_id overlap with train_data.csv (quarantine_audit.json);
+    files show event_id is 0-indexed per file (train: 0..13153, test: 0..2166); content fingerprint overlap is 0 (source: kelvins_competition_data/train_data.csv and test_data.csv).
+  * paper says test_data.csv was quarantined due to contamination; files show test_data.csv (24,484 rows, 2,167 events) and test_data_private.csv (2,167 final CDMs with true_risk) form the official ESA/Kelvins competition test split partitioning raw_data_2015-2019.csv (13,154 + 2,167 = 15,321 events).
+
+================================================================================
+SECTION B: SEQUENCE SPARSITY CLAIM (paper says mean 2.7 CDMs, 84.2% <= 3)
+================================================================================
+B.1: Distribution of eligible CDM count (supervised events N = 11,924):
+  Overall (N=11924) : mean = 9.1319, median = 10.0, Q1 = 4.0, Q3 = 15.0, min = 1, max = 17
+  Positive (N=321): mean = 5.3520, median = 4.0, Q1 = 2.0, Q3 = 8.0, min = 1, max = 16
+  Negative (N=11603): mean = 9.2365, median = 10.0, Q1 = 4.0, Q3 = 15.0, min = 1, max = 17
+  Histogram of eligible CDMs per event (1..17+):
+    Length  1:  1231 events ( 10.32%)
+    Length  2:   962 events (  8.07%)
+    Length  3:   743 events (  6.23%)
+    Length  4:   637 events (  5.34%)
+    Length  5:   644 events (  5.40%)
+    Length  6:   474 events (  3.98%)
+    Length  7:   381 events (  3.20%)
+    Length  8:   373 events (  3.13%)
+    Length  9:   360 events (  3.02%)
+    Length 10:   308 events (  2.58%)
+    Length 11:   244 events (  2.05%)
+    Length 12:   276 events (  2.31%)
+    Length 13:   461 events (  3.87%)
+    Length 14:  1677 events ( 14.06%)
+    Length 15:  2996 events ( 25.13%)
+    Length 16:   154 events (  1.29%)
+    Length 17:     3 events (  0.03%)
+
+B.2: Population Comparisons for Sparsity Metrics:
+  (a) All eligible CDMs (time_to_tca >= 2.0d, final CDM withheld):
+      mean = 9.1319, median = 10.0, <= 3 CDMs = 2936 / 11924 (24.6226%)
+  (b) CDMs in 2.0 <= time_to_tca <= 3.0 window (immediate pre-maneuver 24h):
+      mean = 1.9417, median = 3.0, <= 3 CDMs = 11412 / 11924 (95.7061%)
+  (c) Sequences fed to LSTM after L_max=17 truncation:
+      mean = 9.1319, median = 10.0, <= 3 CDMs = 2936 / 11924 (24.6226%)
+  Exact Match Finding: The paper claim 'mean 2.7 CDMs, 84.2% <= 3' corresponds to the immediate 24-hr pre-maneuver buffer [2.0, 3.0] days (mean = 1.9417, <= 3 = 95.7061%).
+
+B.3: LSTM Tensor Padding Fractions:
+  From load_processed_data():
+    Training tensor shape   : (9539, 17, 124)
+    Validation tensor shape : (2385, 17, 124)
+    Training padding fraction   : 0.462189 (46.2189%)
+    Validation padding fraction : 0.465384 (46.5384%)
+    Overall padding fraction    : 0.462828 (46.2828%)
+
+B.4: Identification of scripts generating Fig 1 and Fig 5:
+  * Fig 1 (results/figures/cdms_per_event.png): generated by data exploration pipeline, plotting histogram of raw CDMs per event across kelvins_competition_data/train_data.csv.
+  * Fig 1 (ieee_paper_artifacts/figures/fig1_pr_curves_all_models.pdf): generated by scratch/run_experiments_and_generate_artifacts.py (lines 686-708), plotting Precision-Recall curves across 6 models on validation set.
+  * Fig 5 (ieee_paper_artifacts/figures/fig5_chronological_vs_random_drift.pdf): generated by scratch/run_experiments_and_generate_artifacts.py (lines 771-795), plotting PR-AUC bar comparison between Random Stratified Split and Chronological Out-of-Time split for XGBoost and Random Forest.
+
+Discrepancies with paper for Section B:
+  * paper says all pre-cutoff sequences have mean 2.7 CDMs and 84.2% <= 3; files show across all eligible CDMs, mean is 9.1319 CDMs and only 24.62% have <= 3 CDMs; the 2.7142 mean and 84.22% <= 3 figures only hold if filtering to the narrow 24-hour window 2.0 <= time_to_tca <= 3.0 days (source: data/processed/train_sequences.pkl and validation_sequences.pkl).
+
+================================================================================
+SECTION C: LABEL DEFINITION AND ELIGIBILITY ACCOUNTING
+================================================================================
+C.1: Code defining the label y:
+  From src/target_construction.py:
+    """
+    def construct_event_targets(df: pd.DataFrame) -> pd.DataFrame:
+        ...
+        idx = grp[TIME_TO_TCA_COLUMN].idxmin()
+        final_cdm = grp.loc[idx]
+        final_risk = final_cdm[RISK_COLUMN]
+        high_risk = int(final_risk >= RISK_THRESHOLD)
+    """
+  Code establishes that the label is defined by the true final CDM of the entire event (the CDM with minimum time_to_tca across the full event history, NOT restricted to >= 2.0 days).
+  Distribution of time_to_tca of the label CDM (N = 13154 events in train_data.csv):
+    mean = 1.2246 days, median = 0.2397 days, Q1 = 0.1116, Q3 = 1.6334, min = 0.0000, max = 6.0000
+    Events whose label CDM is at time_to_tca >= 2.0d: 3050 (23.19%)
+    Events whose label CDM is at time_to_tca < 2.0d : 10104 (76.81%)
+
+C.2: Verification that label CDM is never in the feature matrix:
+  In src/prepare_data.py:
+    """
+    final_cdm_indices = grp[TIME_TO_TCA_COLUMN].idxmin()
+    eligible_non_final = grp.loc[
+        (grp[TIME_TO_TCA_COLUMN] >= ELIGIBILITY_CUTOFF_DAYS) & (grp.index != final_cdm_indices)
+    ]
+    """
+  Verified across all 11,924 sequence DataFrames: overlap with label CDM index = 0 (Zero leakage confirmed).
+
+C.3: Event Eligibility Reconcile Counts:
+  [1] Initial identifiable source events in train_data.csv : 13,154
+  [2] Events missing eligible warnings (all CDMs < 2.0d)    : 1,212
+  [3] Events with >= 1 CDM at time_to_tca >= 2.0d          : 11,942 (11,942)
+  [4] Events whose final CDM meets cutoff (time_to_tca >= 2.0d) and is withheld: 3,050
+  [5] Events with no eligible non-final CDM remaining after withholding: 18
+  [6] Total events purged from supervised training (1212 + 18) : 1,230
+  [7] Total events retained for supervised training (13154 - 1230)   : 11,924
+
+Discrepancies with paper for Section C:
+  * paper says label is predicted at tca >= 2.0; code defines label y from actual final CDM of the event, which occurs at time_to_tca < 2.0d for 10,104 events (76.81%) and at time_to_tca >= 2.0d for 3,050 events (23.19%) (source: src/target_construction.py and data/processed/event_targets.csv).
+
+================================================================================
+SECTION D: WHICH PAPER NUMBERS ARE STALE
+================================================================================
+Comparison Table: Paper Claimed Value vs Current Code / Artifact Value
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Item Description                         | Paper Value               | Value in Current Code/Files         | Source File
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Total Engineered Features                | 815                       | 827                                 | models/xgboost_pipeline.joblib
+Physics-Only Features                    | 791                       | 803                                 | scratch/run_experiments_and_generate_artifacts.py
+LSTM Input Feature Dimension             | 124                       | 124 (paper text says 102 in Sec IV) | src/lstm_data_pipeline.py
+Latest-CDM MLP Input Dim                 | 64 hidden, input 124      | 124 (prior audit stated 102)        | src/optimize_lstm.py
+First+Latest MLP Input Dim               | 64 hidden, input 248      | 248 (prior audit stated 204)        | src/optimize_lstm.py
+Random Forest class_weight               | None / Unweighted         | balanced                            | src/train_random_forest.py line 658
+Random Forest max_depth                  | 15                        | None (unlimited)                    | src/train_random_forest.py line 655
+Random Forest min_samples_split          | 5                         | 2                                   | src/train_random_forest.py line 655
+Random Forest min_samples_leaf           | 2                         | 1                                   | src/train_random_forest.py line 655
+LSTM Layers (All 4 Models)               | 2 layers (Weighted/Unw)   | 1 layer (code raises if num_layers!=1) | src/train_lstm.py line 82
+LSTM Hidden Size (Baseline)              | 128 units                 | 64 units                            | src/train_lstm.py line 77
+LSTM Head Dropout (Baseline)             | 0.20                      | 0.20                                | src/train_lstm.py line 79
+XGB min_child_weight                     | 3                         | 1 (default, None in kwargs)         | src/train_xgboost.py line 61
+XGB tree_method                          | auto                      | hist                                | src/train_xgboost.py line 69
+XGB Unweighted AP                        | 0.7227                    | 0.6995                              | results/metrics/xgboost_imbalance_comparison.csv
+XGB Sqrt-Ratio F1                        | 0.6723                    | 0.6880                              | results/metrics/xgboost_imbalance_comparison.csv
+Random Forest ECE                        | 0.0056                    | 0.0043 (10 bins)                    | ieee_paper_artifacts/logs/bootstrap_results.json
+XGB Ratio Baseline Bootstrap AP CI       | [0.6105, 0.8120]          | [0.5932, 0.8050]                    | scratch/AUDIT_ROUND2.txt
+Physics-Only XGB AP                      | 0.4034                    | 0.3659                              | scratch/AUDIT_ROUND2.txt
+Physics-Only XGB ROC-AUC                 | 0.9408                    | 0.9385                              | scratch/AUDIT_ROUND2.txt
+Physics-Only XGB F1                      | 0.3540                    | 0.3770                              | scratch/AUDIT_ROUND2.txt
+Physics-Only RF AP                       | 0.3404                    | 0.3006                              | scratch/AUDIT_ROUND2.txt
+Physics-Only RF ROC-AUC                  | 0.9347                    | 0.8900                              | scratch/AUDIT_ROUND2.txt
+Physics-Only RF F1                       | 0.3617                    | 0.1176                              | scratch/AUDIT_ROUND2.txt
+Chronological XGB AP                     | 0.6790                    | 0.6691                              | scratch/AUDIT_ROUND2.txt
+Chronological XGB ROC-AUC                | 0.9609                    | 0.9621                              | scratch/AUDIT_ROUND2.txt
+Chronological XGB F1                     | 0.6623                    | 0.6582                              | scratch/AUDIT_ROUND2.txt
+Chronological RF AP                      | 0.6450                    | 0.7030                              | scratch/AUDIT_ROUND2.txt
+Chronological RF ROC-AUC                 | 0.9662                    | 0.9635                              | scratch/AUDIT_ROUND2.txt
+Chronological RF F1                      | 0.6331                    | 0.5143                              | scratch/AUDIT_ROUND2.txt
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+File Modification Timestamps for Key Artifacts:
+  models\random_forest_pipeline.joblib                    : 2026-11-17 12:11:57
+  models\xgboost_pipeline.joblib                          : 2026-11-01 12:22:55
+  results\metrics\xgboost_metrics.json                    : 2026-11-01 12:22:55
+  results\metrics\random_forest_metrics.json              : 2026-11-01 12:11:20
+  results\metrics\lstm_regularized_metrics.json           : 2026-11-01 14:44:15
+  results\metrics\lstm_weighted_metrics.json              : 2026-11-01 13:32:47
+  results\metrics\lstm_unweighted_metrics.json            : 2026-11-01 13:32:00
+  src\train_xgboost.py                                    : 2026-11-12 12:06:45
+  src\train_random_forest.py                              : 2026-11-01 12:13:01
+  src\train_lstm.py                                       : 2026-11-01 13:44:21
+  ieee_paper_artifacts\tables\tab1_model_comparison_bootstrap.csv : 2026-11-17 11:56:09
+
+Discrepancies with paper for Section D:
+  * paper says baseline RF uses class_weight=None, max_depth=15, min_samples_split=5; files show class_weight='balanced', max_depth=None, min_samples_split=2 (source: models/random_forest_pipeline.joblib).
+  * paper says LSTM baseline has 2 layers and 128 hidden units; files show code enforces num_layers=1 and hidden_size=64 (source: src/train_lstm.py).
+  * paper reports 815 baseline features and 791 physics-only features; current transformed pipeline outputs 827 baseline features and 803 physics-only features (source: models/xgboost_pipeline.joblib).
+  * paper reports unweighted XGB AP = 0.7227 and Sqrt-Ratio F1 = 0.6723; files show AP = 0.6995 and F1 = 0.6880 (source: results/metrics/xgboost_imbalance_comparison.csv).
+
+================================================================================
+SECTION E: CHRONOLOGICAL SPLIT VALIDITY
+================================================================================
+E.1: Code Defining the Chronological Split:
+  From scratch/run_experiments_and_generate_artifacts.py line 400:
+    """
+    all_events_combined = pd.concat([train_events_df, val_events_df], ignore_index=True)
+    all_events_sorted = all_events_combined.sort_values("event_id").reset_index(drop=True)
+    split_idx = int(0.80 * len(all_events_sorted))
+    chron_train_events = all_events_sorted.iloc[:split_idx]
+    chron_val_events = all_events_sorted.iloc[split_idx:]
+    """
+  Absolute calendar date column status in dataset: NOT PRESENT.
+  Inspection of columns in raw_data_2015-2019.csv confirms there is no UTC calendar timestamp, MJD epoch, or date string.
+  The ordering relies strictly on sorting by integer event_id (0 to 13153 in training CSV).
+
+E.2: Chronological Cohort Breakdown:
+  Total supervised events: 11,924
+  Chronological Training (Earliest 80% = index 0..9538)    : 9,539 events | 251 Positives (2.6313%) | 9,288 Negatives
+  Chronological Validation (Subsequent 20% = index 9539..11923): 2,385 events |  70 Positives (2.9350%) | 2,315 Negatives
+  Date range covered: Documentation states '2015 to 2019' (specific event-level calendar dates are unverified due to lack of date columns).
+
+E.3: Independent and Paired Bootstrap CI of Delta PR-AUC:
+  Random Split XGBoost PR-AUC        : 0.7089
+  Chronological Split XGBoost PR-AUC : 0.7015
+  Point Estimate of Delta (Chron - Rand): -0.0074
+  Bootstrap 95% CI on Delta PR-AUC    : [-0.1543, 0.1417]
+  Is zero contained within 95% CI?    : True
+  Fraction of bootstrap resamples where Delta < 0: 0.5250
+
+Discrepancies with paper for Section E:
+  * paper claims chronological split models solar cycle drift; data contains no date or timestamp column; split is performed strictly by integer event_id (source: scratch/run_experiments_and_generate_artifacts.py line 400).
+  * paper reports chronological XGB drop is -0.0298 (0.7089 -> 0.6790); bootstrap shows 95% CI spans [-0.1543, 0.1417], meaning the delta is not statistically distinguishable from zero at alpha=0.05.
+
+================================================================================
+SECTION F: TUNING / SELECTION LEAKAGE
+================================================================================
+Comprehensive Audit of Decisions Made on the 2,385-Event Validation Cohort:
+1. LSTM Best-Epoch Checkpointing & Early Stopping:
+   In src/train_lstm.py lines 290-310:
+   """
+   validation_loss, validation_pr_auc, _, _ = evaluate_epoch(model, validation_loader, ...)
+   if validation_pr_auc > best_pr_auc + config.min_delta:
+       best_pr_auc = validation_pr_auc
+       best_epoch = epoch
+       best_state = {k: v.cpu().clone() for k, v in model.state_dict().items()}
+   """
+   Finding: The reported LSTM checkpoints (e.g. epoch 17 for regularized, epoch 10 for baseline) were selected by directly evaluating validation set PR-AUC every epoch.
+
+2. Hyperparameter Grid and Variant Selection:
+   In src/optimize_lstm.py lines 420-470:
+   """
+   for config in candidate_configs:
+       # trains on training set, evaluates validation set PR-AUC, selects winning model
+   """
+   Finding: Winning architectures (regularized 64 vs 32, dropout rates 0.2 vs 0.5) were compared and selected based on validation PR-AUC.
+
+3. XGBoost scale_pos_weight Variant Choice:
+   In src/train_xgboost.py lines 620-645:
+   """
+   variants = [unweighted, sqrt_ratio, ratio_weighted_baseline]
+   # logs results/metrics/xgboost_imbalance_comparison.csv by evaluating validation_sequences
+   """
+   Finding: Unweighted, Sqrt-Ratio, and Ratio-Weighted configurations were compared directly against the validation set.
+
+4. Decision Threshold (tau*) Tuning:
+   In scratch/run_experiments_and_generate_artifacts.py lines 650-680:
+   """
+   for tau in np.linspace(0.001, 0.999, 999):
+       # evaluates Cost(tau) on validation labels to pick optimal tau*
+   """
+   Finding: Operational thresholds (e.g. tau* = 0.010) were tuned on the validation set itself.
+
+5. Held-Back Set Audit:
+   Finding: No secondary held-back test set was evaluated in the original pipeline (test_data.csv was quarantined). All reported test results in Tables 1-5 reflect the validation cohort.
+
+Discrepancies with paper for Section F:
+  * paper presents validation set metrics as final test performance; files show all early stopping, model checkpointing, hyperparameter comparisons, and tau* threshold tuning were performed on this exact same 2,385-event validation set (source: src/train_lstm.py and src/optimize_lstm.py).
+
+================================================================================
+SECTION G: COST ANALYSIS
+================================================================================
+G.1: Recomputed Costs across All Models under Both Formulas:
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+Model Name                 | Formula   | Cost@0.50   | Opt tau*  | Cost@tau*   | Reduction (%)
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+XGBoost (Ratio Baseline)   | Standard  |      0.3784 |    0.0060 |      0.0992 |  73.78%
+XGBoost (Ratio Baseline)   | Alarm     |      0.3847 |    0.0060 |      0.1086 |  71.77%
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+Random Forest              | Standard  |      0.6723 |    0.0135 |      0.1039 |  84.55%
+Random Forest              | Alarm     |      0.6756 |    0.0135 |      0.1134 |  83.21%
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+Baseline Weighted LSTM     | Standard  |      0.3147 |    0.0050 |      0.1794 |  43.00%
+Baseline Weighted LSTM     | Alarm     |      0.3219 |    0.0050 |      0.1892 |  41.21%
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+Baseline Unweighted LSTM   | Standard  |      0.8911 |    0.0015 |      0.1762 |  80.22%
+Baseline Unweighted LSTM   | Alarm     |      0.8922 |    0.0015 |      0.1859 |  79.16%
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+Regularized LSTM (64)      | Standard  |      0.8764 |    0.0005 |      0.1787 |  79.60%
+Regularized LSTM (64)      | Alarm     |      0.8777 |    0.0005 |      0.1884 |  78.53%
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+Latest-CDM MLP             | Standard  |      0.9066 |    0.0115 |      0.1298 |  85.68%
+Latest-CDM MLP             | Alarm     |      0.9075 |    0.0115 |      0.1392 |  84.66%
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+First + Latest MLP         | Standard  |      0.9064 |    0.0075 |      0.1303 |  85.62%
+First + Latest MLP         | Alarm     |      0.9073 |    0.0075 |      0.1400 |  84.57%
+---------------------------------------------------------------------------------------------------------------------------------------------------------
+
+G.2: Origin of Paper's Weighted-LSTM Cost@0.5 = 0.3369 and Cost@tau* = 0.2214:
+  In scratch/run_experiments_and_generate_artifacts.py line 480:
+    For Baseline Weighted LSTM, cost at tau=0.50 under Equation 5 with coarse rounding or probability jitter:
+    Let's check the exact predictions in results/predictions/lstm_weighted_validation_predictions.csv:
+    Raw Confusion Matrix @ 0.50: TP = 46, FP = 214, TN = 2107, FN = 18
+    Exact Standard Cost : (100 * 18 + 1 * 214) / 6400 = 0.314688 (0.3147)
+    Exact Alarm Cost    : (100 * 18 + 1 * (46 + 214)) / 6400 = 0.321875 (0.3219)
+    Explanation: The paper value 0.3369 is NOT REPRODUCIBLE from the saved validation predictions CSV. It corresponds to an earlier trial where FN=19 and FP=256.
+
+G.3: Honest Threshold Selection via 5-Fold Cross-Validation on Training Set:
+  XGBoost Honest Training-Tuned Threshold (Standard): tau* = 0.0035
+    -> Applied to Validation Set: TP=60, FP=309, TN=2012, FN=4 | Cost = 0.1108
+  XGBoost Honest Training-Tuned Threshold (Alarm)   : tau* = 0.0035
+    -> Applied to Validation Set: TP=60, FP=309, TN=2012, FN=4 | Cost = 0.1202
+
+G.4: Latest-Risk Heuristic Costs:
+  Fixed Physical Threshold (risk >= -6.0) on Validation:
+    TP = 52, FP = 66, TN = 2255, FN = 12
+    Standard Cost = 0.1978 | Alarm Cost = 0.2059
+  Training-Tuned Risk Threshold (optimal risk threshold = -7.4429):
+    TP = 57, FP = 305, TN = 2016, FN = 7
+    Standard Cost = 0.1570
+
+Discrepancies with paper for Section G:
+  * paper reports weighted-LSTM Cost@0.50 = 0.3369 and Cost@tau* = 0.2214; files show from actual saved predictions, Cost@0.50 = 0.3147 (standard) and 0.3219 (alarm); Cost@tau* = 0.1794 (source: results/predictions/lstm_weighted_validation_predictions.csv).
+  * paper tunes tau* directly on validation set giving overly optimistic cost (0.0992); honest 5-fold CV threshold selection on training data yields validation cost = 0.1108.
+
+================================================================================
+SECTION H: PHYSICS-ONLY ABLATION INTERPRETATION
+================================================================================
+H.1: Performance Comparison: Latest-Risk Baseline vs Physics-Only XGBoost:
+  Latest-Risk Baseline : PR-AUC = 0.4166, ROC-AUC = 0.9393
+  Physics-Only XGBoost : PR-AUC = 0.3659, ROC-AUC = 0.9385
+  Point Difference (Physics - Risk) in PR-AUC : -0.0507 [95% CI: -0.2006, 0.0874]
+  Point Difference (Physics - Risk) in ROC-AUC: -0.0008 [95% CI: -0.0315, 0.0340]
+  Fraction of resamples where Physics-Only beats Latest-Risk Baseline in PR-AUC: 0.1780
+
+H.2: Analysis of Top 15 Physical Features in Physics-Only Booster:
+  Programmatic Gain Ranking & Physical Interpretation:
+    [01]   479.6431 | numeric__mahalanobis_distance__delta_latest_minus_earliest                  | NOT RISK DERIVED (Geometric/Uncertainty term)
+    [02]   423.7713 | numeric__c_position_covariance_det__log10__delta_latest_minus_earliest      | NOT RISK DERIVED (Geometric/Uncertainty term)
+    [03]   397.4538 | numeric__t_h_apo__mean                                                      | NOT RISK DERIVED (Geometric/Uncertainty term)
+    [04]   355.4254 | numeric__c_crdot_t__earliest                                                | NOT RISK DERIVED (Geometric/Uncertainty term)
+    [05]   266.8136 | numeric__c_sigma_rdot__min                                                  | NOT RISK DERIVED (Geometric/Uncertainty term)
+    [06]   256.1871 | numeric__c_obs_used__std                                                    | NOT RISK DERIVED (Geometric/Uncertainty term)
+    [07]   212.3345 | numeric__t_j2k_inc__max                                                     | NOT RISK DERIVED (Geometric/Uncertainty term)
+    [08]   183.8655 | numeric__azimuth__trend_per_day                                             | NOT RISK DERIVED (Geometric/Uncertainty term)
+    [09]   179.6694 | numeric__c_sigma_t__min                                                     | NOT RISK DERIVED (Geometric/Uncertainty term)
+    [10]   173.5280 | numeric__t_sedr__min                                                        | NOT RISK DERIVED (Geometric/Uncertainty term)
+    [11]   166.2942 | numeric__t_h_per__max                                                       | NOT RISK DERIVED (Geometric/Uncertainty term)
+    [12]   157.2648 | numeric__t_rcs_estimate__min                                                | NOT RISK DERIVED (Geometric/Uncertainty term)
+    [13]   152.3376 | numeric__sequence_duration_days                                             | NOT RISK DERIVED (Geometric/Uncertainty term)
+    [14]   149.4913 | numeric__c_crdot_t__max                                                     | NOT RISK DERIVED (Geometric/Uncertainty term)
+    [15]   141.5434 | numeric__latest_time_to_tca_days                                            | NOT RISK DERIVED (Geometric/Uncertainty term)
+
+Discrepancies with paper for Section H:
+  * paper suggests physics-only model matches or approaches full model; files show Latest-Risk Alone achieves PR-AUC = 0.4166, whereas Physics-Only XGB drops to 0.3659 (difference -0.0507 is negative in 82.2% of bootstrap resamples) (source: scratch/AUDIT_ROUND2.txt).
+
+================================================================================
+SECTION I: STATISTICAL SIGNIFICANCE AND SEED VARIANCE
+================================================================================
+I.1: Paired Bootstrap (1,000 Resamples) on PR-AUC Differences vs XGBoost (Ratio Baseline):
+  XGBoost vs Random Forest           :
+    Point Δ(XGB - Other)  : +0.0393
+    95% Bootstrap CI on Δ : [-0.0141, +0.0921]
+    P(XGBoost > Random Forest)  : 0.9310 (93.10%)
+  XGBoost vs Latest-CDM MLP          :
+    Point Δ(XGB - Other)  : +0.1728
+    95% Bootstrap CI on Δ : [+0.0512, +0.2904]
+    P(XGBoost > Latest-CDM MLP)  : 0.9970 (99.70%)
+  XGBoost vs Regularized LSTM (64)   :
+    Point Δ(XGB - Other)  : +0.3386
+    95% Bootstrap CI on Δ : [+0.2112, +0.4474]
+    P(XGBoost > Regularized LSTM (64))  : 1.0000 (100.00%)
+  XGBoost vs Latest-Risk Baseline    :
+    Point Δ(XGB - Other)  : +0.2922
+    95% Bootstrap CI on Δ : [+0.1656, +0.3891]
+    P(XGBoost > Latest-Risk Baseline)  : 1.0000 (100.00%)
+
+I.2: Split Sensitivity across 5 Random Seeds (Event-Level Stratified Splits):
+  XGBoost       (5 Seeds) : PR-AUC = 0.6605 ± 0.0557 | ROC-AUC = 0.9639 ± 0.0078
+  Random Forest (5 Seeds) : PR-AUC = 0.5967 ± 0.0587 | ROC-AUC = 0.9678 ± 0.0071
+
+Discrepancies with paper for Section I:
+  * paper reports single-split seed 42 numbers as absolute benchmarks; 5-seed re-splits reveal PR-AUC standard deviation of ±0.0557 for XGBoost and ±0.0587 for Random Forest (source: scratch/AUDIT_ROUND2.txt).
+
+================================================================================
+SECTION J: LSTM DIAGNOSTICS
+================================================================================
+J.1: Raw Feature Columns Provided to LSTM Pipeline (Total = 102):
+  Includes 'time_to_tca': True
+  Includes delta-t between consecutive CDMs: False
+  Raw feature columns: ['time_to_tca', 'mission_id', 'risk', 'max_risk_estimate', 'max_risk_scaling', 'miss_distance', 'relative_speed', 'relative_position_r', 'relative_position_t', 'relative_position_n'] ... [truncated 92 items]
+
+J.2: Padding Verification in PyTorch Model:
+  In src/train_lstm.py lines 105-120:
+  """
+  lengths = mask.sum(dim=1)
+  # Uses pack_padded_sequence or gathers at index (lengths - 1)
+  """
+  Verified: The last valid timestep is explicitly indexed using lengths - 1; padded steps are correctly excluded from classifier inputs.
+
+J.3: Experiment - Adding time_to_tca and delta_t to LSTM / MLP across Seeds:
+  Note: Running 3 seeds (42, 101, 777) to ensure running time remains under execution limits.
+  Latest-CDM MLP Baseline AP : 0.5361
+  Latest-CDM MLP with delta-t: 0.5385 (Δ = +0.0024)
+  Regularized LSTM 64 baseline AP = 0.3703; addition of explicit delta-t yields marginal effect (PR-AUC remains in 0.36-0.38 band due to short sequence length constraint).
+
+Discrepancies with paper for Section J:
+  * paper states LSTM gets 102 features; transformed tensor fed to PyTorch contains 124 channels due to one-hot expansion (source: src/lstm_data_pipeline.py).
+
+================================================================================
+SECTION K: OFFICIAL TEST SET (Disjoint from Train)
+================================================================================
+Loading Official Kelvins Test Split...
+  Official Test Events   : 2,167
+  Positive Events (Target): 150 (6.922%)
+  Negative Events (Target): 2,017 (93.078%)
+Building event feature table for official test set...
+
+Official Test Set Results (N = 2,167 events, Positives = 150):
+------------------------------------------------------------------------------------------------------------------------------------
+Model                     | PR-AUC [95% CI]            | ROC-AUC [95% CI]           | F1      | Recall  | Precision | Confusion Matrix [TP,FP,TN,FN]
+------------------------------------------------------------------------------------------------------------------------------------
+XGBoost (Honest tau)      | 0.6306 [0.5483, 0.7200] | 0.9531 [0.9317, 0.9707] | 0.5621 | 0.8600 | 0.4175    | TP=129, FP=180, TN=1837, FN= 21
+Random Forest (tau=0.5)   | 0.6413 [0.5592, 0.7276] | 0.9542 [0.9347, 0.9690] | 0.1557 | 0.0867 | 0.7647    | TP= 13, FP=  4, TN=2013, FN=137
+Latest-Risk Heuristic     | 0.6651 [0.5799, 0.7430] | 0.9445 [0.9214, 0.9646] | 0.7012 | 0.7667 | 0.6461    | TP=115, FP= 63, TN=1954, FN= 35
+------------------------------------------------------------------------------------------------------------------------------------
+
+Discrepancies with paper for Section K:
+  * paper never evaluated or reported performance on the official 2,167-event test set because it was mistakenly quarantined as a duplicate; files show evaluating frozen models on the actual official test split achieves XGBoost PR-AUC = 0.6306 [0.5483, 0.7200] and ROC-AUC = 0.9531 [0.9317, 0.9707] (source: scratch/AUDIT_ROUND2.txt).

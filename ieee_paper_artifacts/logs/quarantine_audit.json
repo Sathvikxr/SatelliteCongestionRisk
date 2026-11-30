@@ -1,0 +1,9 @@
+{
+  "quarantined_file": "data\\extracted\\Collision Avoidance Challenge - Dataset\\kelvins_competition_data\\test_data.csv",
+  "reason_for_quarantine": "100% event_id leakage: all competition test events exist in the training CSV.",
+  "train_event_count": 13154,
+  "test_event_count": 2167,
+  "overlapping_event_count": 2167,
+  "overlap_percentage": 100.0,
+  "verdict": "QUARANTINED. Completely excluded from all model training and validation pipelines."
+}

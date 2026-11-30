@@ -1,0 +1,30 @@
+{
+  "accuracy": 0.9752620545073375,
+  "precision_high_risk": 0.8571428571428571,
+  "recall_high_risk": 0.09375,
+  "f1_high_risk": 0.16901408450704225,
+  "pr_auc_average_precision": 0.5185306865348089,
+  "roc_auc": 0.9461439034898751,
+  "true_positives": 6,
+  "false_positives": 1,
+  "true_negatives": 2320,
+  "false_negatives": 58,
+  "validation_events": 2385,
+  "validation_positive_events": 64,
+  "classification_threshold": 0.5,
+  "best_epoch": 23,
+  "epochs_trained": 35,
+  "best_validation_pr_auc": 0.5185306865348089,
+  "best_validation_loss": 0.06961915197975511,
+  "seed": 42,
+  "pytorch_version": "2.14.1+cpu",
+  "device": "cpu",
+  "experiment": "lstm_first_latest_mlp",
+  "configuration": {
+    "hidden_size": 64,
+    "dropout": 0.3,
+    "optimizer": "Adam",
+    "learning_rate": 0.001,
+    "input_features": 248
+  }
+}

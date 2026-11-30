@@ -1,0 +1,11 @@
+{
+  "accuracy": 0.9807127882599581,
+  "precision_high_risk": 0.875,
+  "recall_high_risk": 0.328125,
+  "f1_high_risk": 0.4772727272727273,
+  "pr_auc_average_precision": 0.6695989017125918,
+  "roc_auc": 0.9596718817320121,
+  "validation_events": 2385,
+  "validation_positive_events": 64,
+  "classification_threshold": 0.5
+}

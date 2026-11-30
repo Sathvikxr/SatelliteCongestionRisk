@@ -1,0 +1,15 @@
+{
+  "accuracy": 0.9807127882599581,
+  "precision_high_risk": 0.6451612903225806,
+  "recall_high_risk": 0.625,
+  "f1_high_risk": 0.6349206349206349,
+  "pr_auc_average_precision": 0.708861739584942,
+  "roc_auc": 0.9637750430848772,
+  "validation_events": 2385,
+  "validation_positive_events": 64,
+  "classification_threshold": 0.5,
+  "scale_pos_weight": 36.11673151750973,
+  "training_positive_events": 257,
+  "training_negative_events": 9282,
+  "xgboost_version": "3.2.0"
+}

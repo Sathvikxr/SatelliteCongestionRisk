@@ -1,0 +1,3 @@
+Model,Random Split AP,Chronological Split AP,Delta AP,Random Split ROC-AUC,Chronological Split ROC-AUC,Random Split F1,Chronological Split F1,Delta F1
+XGBoost,0.7089,0.6790,-0.0298,0.9638,0.9609,0.6349,0.6623,+0.0273
+Random Forest,0.6696,0.6450,-0.0246,0.9597,0.9662,0.4773,0.6331,+0.1558

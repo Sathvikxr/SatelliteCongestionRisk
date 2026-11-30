@@ -1,0 +1,9 @@
+{
+  "environment_logging": 8.070592164993286,
+  "data_loading": 3.409292459487915,
+  "bootstrap_evaluation": 187.10070705413818,
+  "ablation_and_chronological": 121.98672890663147,
+  "cost_analysis": 5.482495546340942,
+  "figures_and_tables": 7.32556414604187,
+  "total_elapsed_seconds": 333.37538027763367
+}
